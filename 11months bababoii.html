@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11 Months Together</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0a0e;
+    color: #f5ede8;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  canvas#stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+
+  .hero-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(100px, 22vw, 180px);
+    font-weight: 300;
+    line-height: 0.85;
+    color: #f5ede8;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.6s forwards;
+  }
+
+  .hero-unit {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(22px, 5vw, 40px);
+    font-weight: 300;
+    font-style: italic;
+    color: #c9a96e;
+    letter-spacing: 0.08em;
+    margin-top: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.9s forwards;
+  }
+
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-style: italic;
+    color: rgba(245,237,232,0.55);
+    margin-top: 2rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1.2s forwards;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+    margin: 2.5rem auto;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 1.5s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(201,169,110,0.5);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* SECTION */
+  .section {
+    padding: 6rem 2rem;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title em { font-style: italic; color: #c9a96e; }
+
+  .section-body {
+    font-size: 14px;
+    line-height: 2;
+    color: rgba(245,237,232,0.65);
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* STATS */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+    padding: 4rem 2rem;
+    border-top: 0.5px solid rgba(201,169,110,0.2);
+    border-bottom: 0.5px solid rgba(201,169,110,0.2);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    color: #c9a96e;
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(245,237,232,0.45);
+    margin-top: 0.5rem;
+    display: block;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    padding: 5rem 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .timeline-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .tl-item {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    gap: 0 1.5rem;
+    margin-bottom: 3rem;
+    align-items: start;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .tl-item.visible { opacity: 1; transform: translateY(0); }
+
+  .tl-left { text-align: right; }
+  .tl-right { text-align: left; }
+
+  .tl-item:nth-child(even) .tl-left { order: 3; text-align: left; }
+  .tl-item:nth-child(even) .tl-center { order: 2; }
+  .tl-item:nth-child(even) .tl-right { order: 1; text-align: right; }
+
+  .tl-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tl-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #c9a96e;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .tl-line {
+    width: 1px;
+    flex: 1;
+    min-height: 60px;
+    background: linear-gradient(180deg, #c9a96e44, transparent);
+    margin-top: 6px;
+  }
+
+  .tl-month {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #c9a96e;
+    margin-bottom: 0.4rem;
+  }
+
+  .tl-event {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: #f5ede8;
+    line-height: 1.3;
+  }
+
+  /* LETTER */
+  .letter {
+    padding: 5rem 2rem;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .letter-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(17px, 3vw, 22px);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.9;
+    color: rgba(245,237,232,0.8);
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 4rem 2rem 5rem;
+  }
+
+  .footer-heart {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 1rem;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  .footer-date {
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: rgba(201,169,110,0.6);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 0.9; }
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14%       { transform: scale(1.18); }
+    28%       { transform: scale(1); }
+    42%       { transform: scale(1.12); }
+    56%       { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="page">
+
+  <section class="hero">
+    <p class="hero-eyebrow">bababoii & bababoii</p>
+    <div class="hero-number">11</div>
+    <div class="hero-unit">months together</div>
+    <div class="divider"></div>
+    <p class="hero-tagline">Every moment has been worth every second.</p>
+    <div class="scroll-hint">scroll to explore</div>
+  </section>
+
+  <section class="section">
+    <p class="section-label">our story</p>
+    <h2 class="section-title">Eleven months of<br><em>something beautiful</em></h2>
+    <p class="section-body">
+      Eleven months. Three hundred and thirty-five days of two bababoiis
+      laughing too loud, staying up too late, and choosing each other — again and again.
+      This is a small celebration of everything we've built together.
+    </p>
+  </section>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num" id="days-count">0</span>
+      <span class="stat-label">days together</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="hours-count">0</span>
+      <span class="stat-label">hours of us</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="weeks-count">0</span>
+      <span class="stat-label">weeks of memories</span>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-header">
+      <p class="section-label">chapter by chapter</p>
+      <h2 class="section-title" style="margin-bottom:0;">How we <em>grew</em></h2>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <p class="tl-month">Month 1</p>
+        <p class="tl-event">The beginning of something we didn't have words for yet</p>
+      </div>
+      <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-right"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"></div>
+      <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-right">
+        <p class="tl-month">Month 3</p>
+        <p class="tl-event">When comfort replaced nerves and laughter filled everything</p>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <p class="tl-month">Month 5</p>
+        <p class="tl-event">Learning each other's little habits and loving them anyway</p>
+      </div>
+      <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-right"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"></div>
+      <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-right">
+        <p class="tl-month">Month 7</p>
+        <p class="tl-event">Adventures big and small, memories we'll carry forever</p>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left">
+        <p class="tl-month">Month 9</p>
+        <p class="tl-event">Growing through the hard days, stronger on the other side</p>
+      </div>
+      <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+      <div class="tl-right"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-left"></div>
+      <div class="tl-center"><div class="tl-dot"></div></div>
+      <div class="tl-right">
+        <p class="tl-month">Month 11</p>
+        <p class="tl-event">Here. Together. And just getting started.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="letter">
+    <div class="divider" style="opacity:1;"></div>
+    <br>
+    <p class="letter-text">
+      "Hey bababoii —<br>
+      you didn't just walk into my life,<br>
+      you made it feel like somewhere worth being.<br>
+      Here's to eleven months, and to every single one after."
+    </p>
+    <br>
+    <div class="divider" style="opacity:1;"></div>
+  </section>
+
+  <footer class="footer">
+    <span class="footer-heart">♡</span>
+    <p class="footer-date">bababoii & bababoii · 11 months · May 2026</p>
+  </footer>
+
+</div>
+
+<script>
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 160; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.2,
+        speed: Math.random() * 0.004 + 0.001,
+        offset: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.offset));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,169,110,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  initStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+  requestAnimationFrame(drawStars);
+
+  function countUp(el, target, duration) {
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      el.textContent = Math.round(p * target).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const days = 335;
+  let statsAnimated = false;
+  const statsEl = document.querySelector('.stats');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !statsAnimated) {
+        statsAnimated = true;
+        countUp(document.getElementById('days-count'), days, 1800);
+        countUp(document.getElementById('hours-count'), days * 24, 1800);
+        countUp(document.getElementById('weeks-count'), Math.round(days / 7), 1800);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  observer.observe(statsEl);
+
+  const tlItems = document.querySelectorAll('.tl-item');
+  const tlObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.3 });
+  tlItems.forEach(el => tlObserver.observe(el));
+</script>
+
+</body>
+</html>
